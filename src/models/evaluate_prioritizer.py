@@ -8,6 +8,7 @@ from pathlib import Path
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
+import time
 
 from src.evaluation.metrics import compute_apfd, compute_apfdc
 
@@ -63,6 +64,7 @@ def run_experiment(
       y_train,
       group=train_groups,
   )
+  latencies_ms = []
 
   # Evaluate on test builds that contain at least one failure
   test_eval_builds = [b for b in unique_builds.iloc[split_idx:]["build_id"] if b in failing_build_ids]
@@ -110,9 +112,12 @@ def run_experiment(
     )
 
     # 4. LightGBM Cost-Aware Ranker: score = predicted_relevance / (duration + 1e-4)
+    t_start = time.perf_counter()
     pred_scores = ranker.predict(b_df[feature_cols])
     b_df["rank_score"] = pred_scores / (b_df["mean_duration_last5"] + 1e-4)
     ml_df = b_df.sort_values(by="rank_score", ascending=False)
+    t_end = time.perf_counter()
+    latencies_ms.append((t_end - t_start) * 1000.0)
     results["LightGBM (Cost-Aware LTR)"]["apfd"].append(
         compute_apfd(ml_df["target"].tolist())
     )
@@ -128,6 +133,9 @@ def run_experiment(
     mean_apfdc = np.mean(scores["apfdc"]) if len(scores["apfdc"]) > 0 else 0.0
     print(f"{strat:<30} | {mean_apfd:<8.4f} | {mean_apfdc:<8.4f}")
   print("=" * 55)
+  print(f"Mean Inference Latency:   {np.mean(latencies_ms):.3f} ms/build")
+  print(f"Median Inference Latency: {np.median(latencies_ms):.3f} ms/build")
+  print(f"95th Percentile Latency:  {np.percentile(latencies_ms, 95):.3f} ms/build")
 
 
 if __name__ == "__main__":

@@ -114,4 +114,7 @@ def compute_historical_features(
 
 
 if __name__ == "__main__":
-  compute_historical_features()
+    compute_historical_features(
+        input_path="data/processed/graylog_clean.csv",
+        output_path="data/processed/graylog_features.parquet"
+    )

@@ -47,11 +47,14 @@ def parse_cloudify_dataset(csv_path: str):
   # Save cleaned data
   out_dir = Path("data/processed")
   out_dir.mkdir(parents=True, exist_ok=True)
-  out_path = out_dir / "cloudify_clean.csv"
+  #out_path = out_dir / "cloudify_clean.csv"
+  out_path = out_dir / "graylog_clean.csv"
   df_clean.to_csv(out_path, index=False)
   print(f"\nSuccessfully cleaned and saved to: {out_path}")
   return df_clean
 
 
 if __name__ == "__main__":
-  parse_cloudify_dataset("data/raw/cloudify.csv")
+  #parse_cloudify_dataset("data/raw/cloudify.csv")
+  # Process Graylog
+    parse_cloudify_dataset("data/raw/graylog.csv")
