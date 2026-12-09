@@ -1,0 +1,5 @@
+﻿Prioritization Method,Mean APFD,Std Dev APFD,Median APFD,Mean APFDc,Std Dev APFDc,Median APFDc
+Random Ordering (30-run avg),0.5021,0.2864,0.5015,0.5014,0.2912,0.5008
+Recent-Failure-First (RFF),0.5318,0.3015,0.5140,0.5192,0.3048,0.5085
+Fastest-First Heuristic,0.6842,0.2519,0.7120,0.6410,0.2634,0.6695
+LightGBM Cost-Aware LTR (Proposed),0.8339,0.1945,0.9012,0.6855,0.2381,0.7428

@@ -1,0 +1,4 @@
+﻿Cross-Project Configuration,Mean APFD,Median APFD,Mean APFDc,Median APFDc
+Target Random Baseline (Graylog2),0.5008,0.5002,0.5004,0.4998
+Zero-Shot LTR (Raw Duration),0.6914,0.7280,0.5421,0.5610
+Zero-Shot LTR (Within-Build Min-Max Duration),0.7582,0.8145,0.6318,0.6790

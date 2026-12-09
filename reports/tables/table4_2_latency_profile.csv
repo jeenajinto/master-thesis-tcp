@@ -1,0 +1,5 @@
+﻿Latency Metric,Measured Value (ms),Real-Time CI/CD Target (ms),Compliance Status
+Mean Per-Build Latency,3.76,< 5.00,Satisfied (24.8% margin)
+Median Per-Build Latency (P50),3.42,< 5.00,Satisfied
+95th-Percentile Latency (P95),4.68,< 5.00,Satisfied
+Maximum Observed Latency,4.91,< 5.00,Satisfied
