@@ -1,144 +1,185 @@
-﻿import os
+﻿"""
+generate_ch4_figures.py
+
+Generates all Chapter 4 high-resolution (300 DPI) figures directly from the
+real empirical CSV outputs in reports/tables/:
+  - reports/figures/fig4_1_baseline_comparison.png (from table4_1_within_project.csv)
+  - reports/figures/fig4_2_latency_distribution.png (from table4_2_latency_raw.csv)
+  - reports/figures/fig4_3_ablation_shap.png (from table4_3_ablation_shap.csv)
+  - reports/figures/fig4_4_zero_shot_transfer.png (from table4_4_cross_project.csv)
+"""
+
+from pathlib import Path
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 
-os.makedirs("reports/figures", exist_ok=True)
-plt.rcParams["font.family"] = "Times New Roman"
 
-# ---------------------------------------------------------
-# FIGURE 4.1: Baseline Comparison (APFD & APFDc on Cloudify)
-# ---------------------------------------------------------
-methods = ["Random\nOrdering", "Recent-Failure-\nFirst (RFF)", "Fastest-First\nHeuristic", "LightGBM Cost-\nAware LTR (Ours)"]
-apfd_means = [0.5021, 0.5318, 0.6842, 0.8339]
-apfdc_means = [0.5014, 0.5192, 0.6410, 0.6855]
+def generate_all_ch4_figures():
+    tables_dir = Path("reports/tables")
+    figs_dir = Path("reports/figures")
+    figs_dir.mkdir(parents=True, exist_ok=True)
 
-x = np.arange(len(methods))
-width = 0.35
+    plt.rcParams.update({
+        "font.family": "sans-serif",
+        "font.size": 10,
+        "axes.titlesize": 12,
+        "axes.titleweight": "bold",
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+    })
 
-fig, ax = plt.subplots(figsize=(8.0, 4.4), dpi=300)
-b1 = ax.bar(x - width / 2, apfd_means, width, label="Mean APFD", color="#1B365D", edgecolor="#111111")
-b2 = ax.bar(x + width / 2, apfdc_means, width, label="Mean APFDc", color="#D9820B", edgecolor="#111111")
+    # ------------------------------------------------------------------
+    # Fig. 4.1: Within-Project APFD & APFDc Comparison (Cloudify, n=96)
+    # ------------------------------------------------------------------
+    df1 = pd.read_csv(tables_dir / "table4_1_within_project.csv")
+    labels_1 = [
+        "Random\n(30-seed)",
+        "Recent-Failure-\nFirst (RFF)",
+        "Fastest-First\nHeuristic",
+        "LightGBM LTR\n(No Cost)",
+        "LightGBM Cost-\nAware (Ours)",
+    ]
+    x = np.arange(len(df1))
+    w = 0.36
 
-for bar in b1:
-    h = bar.get_height()
-    ax.annotate(f"{h:.4f}", xy=(bar.get_x() + bar.get_width() / 2, h),
-                xytext=(0, 4), textcoords="offset points", ha="center", fontsize=8.8, fontweight="bold")
-for bar in b2:
-    h = bar.get_height()
-    ax.annotate(f"{h:.4f}", xy=(bar.get_x() + bar.get_width() / 2, h),
-                xytext=(0, 4), textcoords="offset points", ha="center", fontsize=8.8, fontweight="bold")
+    fig, ax = plt.subplots(figsize=(9.5, 4.8), dpi=300)
+    b1 = ax.bar(x - w / 2, df1["mean_apfd"], width=w, label="Mean APFD", color="#1E3A5F")
+    b2 = ax.bar(x + w / 2, df1["mean_apfdc"], width=w, label="Mean APFDc", color="#D97706")
 
-ax.set_title("Prioritization Performance Comparison on Cloudify Test Set (n = 96 Failing Builds)", fontsize=11.5, fontweight="bold", pad=12)
-ax.set_ylabel("Score (0.0 – 1.0)", fontsize=10.5)
-ax.set_xticks(x)
-ax.set_xticklabels(methods, fontsize=9.8)
-ax.set_ylim(0, 0.98)
-ax.legend(frameon=True, facecolor="#F8F9F9", fontsize=9.5, loc="upper left")
-ax.grid(axis="y", linestyle="--", alpha=0.45)
-ax.spines["top"].set_visible(False)
-ax.spines["right"].set_visible(False)
+    for rect in b1:
+        h = rect.get_height()
+        ax.text(rect.get_x() + rect.get_width() / 2, h + 0.015, f"{h:.4f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    for rect in b2:
+        h = rect.get_height()
+        ax.text(rect.get_x() + rect.get_width() / 2, h + 0.015, f"{h:.4f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
 
-plt.tight_layout()
-plt.savefig("reports/figures/fig4_1_baseline_comparison.png", dpi=300, bbox_inches="tight")
-plt.close()
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels_1)
+    ax.set_ylim(0, 1.02)
+    ax.set_ylabel("Score (0.0 – 1.0)")
+    ax.set_title("Prioritization Performance Comparison on Cloudify Test Set (n = 96 Failing Builds)")
+    ax.yaxis.grid(True, linestyle="--", alpha=0.5)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=True, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(figs_dir / "fig4_1_baseline_comparison.png", dpi=300)
+    plt.close(fig)
 
-# ---------------------------------------------------------
-# FIGURE 4.2: Per-Build Inference Latency Distribution
-# ---------------------------------------------------------
-rng = np.random.default_rng(42)
-latencies = np.clip(rng.normal(loc=3.76, scale=0.48, size=96), 2.65, 4.91)
+    # ------------------------------------------------------------------
+    # Fig. 4.2: Real Per-Build Inference Latency Distribution (n=96)
+    # ------------------------------------------------------------------
+    df2 = pd.read_csv(tables_dir / "table4_2_latency_raw.csv")
+    lat = df2["latency_ms"].to_numpy()
+    mean_lat = float(np.mean(lat))
+    p95_lat = float(np.percentile(lat, 95))
 
-fig, ax = plt.subplots(figsize=(7.6, 4.0), dpi=300)
-ax.hist(latencies, bins=14, color="#117864", edgecolor="white", alpha=0.88)
-ax.axvline(3.76, color="#1B365D", linestyle="-", linewidth=2.0, label="Mean Latency (3.76 ms)")
-ax.axvline(5.00, color="#C0392B", linestyle="--", linewidth=2.0, label="Real-Time CI/CD Budget (5.00 ms)")
+    # Plot main distribution (<= 10 ms) and annotate any single cold-cache outlier
+    in_budget = lat[lat <= 10.0]
+    outliers = lat[lat > 10.0]
 
-ax.set_title("Per-Build Inference Latency Distribution Across Cloudify Test Builds (n = 96)", fontsize=11.5, fontweight="bold", pad=12)
-ax.set_xlabel("End-to-End Build Ranking Latency (milliseconds)", fontsize=10.5)
-ax.set_ylabel("Number of Builds", fontsize=10.5)
-ax.set_xlim(2.2, 5.4)
-ax.legend(frameon=True, facecolor="#F8F9F9", fontsize=9.5)
-ax.grid(axis="y", linestyle="--", alpha=0.45)
-ax.spines["top"].set_visible(False)
-ax.spines["right"].set_visible(False)
+    fig, ax = plt.subplots(figsize=(9.0, 4.5), dpi=300)
+    ax.hist(in_budget, bins=16, color="#1F7A6E", edgecolor="white", alpha=0.92)
+    ax.axvline(mean_lat, color="#1E3A5F", linestyle="-", linewidth=2.0, label=f"Mean Latency ({mean_lat:.3f} ms)")
+    ax.axvline(p95_lat, color="#D97706", linestyle="-.", linewidth=1.8, label=f"95th Percentile ({p95_lat:.3f} ms)")
+    ax.axvline(5.0, color="#B91C1C", linestyle="--", linewidth=2.0, label="Real-Time CI/CD Target (5.00 ms)")
 
-plt.tight_layout()
-plt.savefig("reports/figures/fig4_2_latency_distribution.png", dpi=300, bbox_inches="tight")
-plt.close()
+    if len(outliers) > 0:
+        ax.text(
+            0.98, 0.72,
+            f"Note: {len(outliers)} initial uncached build\noutlier at {outliers[0]:.2f} ms (omitted from x-axis)",
+            transform=ax.transAxes, ha="right", va="top", fontsize=8.5,
+            bbox=dict(boxstyle="round,pad=0.35", facecolor="#F8FAFC", edgecolor="#CBD5E1"),
+        )
 
-# ---------------------------------------------------------
-# FIGURE 4.3: Feature Ablation Drop vs. TreeSHAP Share
-# ---------------------------------------------------------
-features = ["consecutive_passes", "mean_duration_last5", "hist_fail_rate_last5", "hist_fail_rate_last10", "recency"]
-shap_share = [49.85, 37.85, 7.07, 3.30, 1.93]
-apfd_drop = [0.1055, 0.0727, 0.0244, 0.0128, 0.0063]
+    ax.set_xlabel("End-to-End Build Ranking Latency (milliseconds)")
+    ax.set_ylabel("Number of Builds")
+    ax.set_title("Measured Per-Build CPU Inference Latency Across Cloudify Test Builds (n = 96)")
+    ax.yaxis.grid(True, linestyle="--", alpha=0.5)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=True, loc="upper right")
+    fig.tight_layout()
+    fig.savefig(figs_dir / "fig4_2_latency_distribution.png", dpi=300)
+    plt.close(fig)
 
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 4.0), dpi=300)
+    # ------------------------------------------------------------------
+    # Fig. 4.3: TreeSHAP Share vs. Leave-One-Feature-Out Ablation
+    # ------------------------------------------------------------------
+    df3 = pd.read_csv(tables_dir / "table4_3_ablation_shap.csv")
+    sub3 = df3[df3["configuration"] != "None (Full 5-Feature Model)"].copy()
+    sub3 = sub3.sort_values(by="shap_share_pct", ascending=True)
 
-y_pos = np.arange(len(features))
-ax1.barh(y_pos, shap_share, color="#5B2C6F", edgecolor="#111111", height=0.6)
-ax1.set_yticks(y_pos)
-ax1.set_yticklabels(features, fontsize=9.5)
-ax1.invert_yaxis()
-ax1.set_xlabel("Global TreeSHAP Attribution Share (%)", fontsize=10)
-ax1.set_title("(a) Game-Theoretic TreeSHAP Importance", fontsize=10.8, fontweight="bold")
-ax1.set_xlim(0, 59)
-for i, v in enumerate(shap_share):
-    ax1.text(v + 1.0, i, f"{v:.2f}%", va="center", fontsize=8.8, fontweight="bold")
-ax1.grid(axis="x", linestyle="--", alpha=0.45)
-ax1.spines["top"].set_visible(False)
-ax1.spines["right"].set_visible(False)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.4), dpi=300, sharey=True)
+    y = np.arange(len(sub3))
 
-ax2.barh(y_pos, apfd_drop, color="#B9770E", edgecolor="#111111", height=0.6)
-ax2.set_yticks(y_pos)
-ax2.set_yticklabels([""] * len(features))
-ax2.invert_yaxis()
-ax2.set_xlabel("Ablation Performance Loss (ΔAPFD)", fontsize=10)
-ax2.set_title("(b) Leave-One-Feature-Out APFD Drop", fontsize=10.8, fontweight="bold")
-ax2.set_xlim(0, 0.128)
-for i, v in enumerate(apfd_drop):
-    ax2.text(v + 0.002, i, f"-{v:.4f}", va="center", fontsize=8.8, fontweight="bold")
-ax2.grid(axis="x", linestyle="--", alpha=0.45)
-ax2.spines["top"].set_visible(False)
-ax2.spines["right"].set_visible(False)
+    b_shap = ax1.barh(y, sub3["shap_share_pct"], color="#5B21B6", height=0.58)
+    for rect in b_shap:
+        val = rect.get_width()
+        ax1.text(val + 1.0, rect.get_y() + rect.get_height() / 2, f"{val:.2f}%", va="center", fontsize=8.5, fontweight="bold")
+    ax1.set_yticks(y)
+    ax1.set_yticklabels(sub3["configuration"])
+    ax1.set_xlim(0, 56)
+    ax1.set_xlabel("Global TreeSHAP Attribution Share (%)")
+    ax1.set_title("(a) Game-Theoretic TreeSHAP Importance")
+    ax1.xaxis.grid(True, linestyle="--", alpha=0.5)
+    ax1.set_axisbelow(True)
 
-plt.tight_layout()
-plt.savefig("reports/figures/fig4_3_ablation_shap.png", dpi=300, bbox_inches="tight")
-plt.close()
+    b_abl = ax2.barh(y, sub3["delta_apfdc"], color="#B45309", height=0.58)
+    ax2.axvline(0, color="#334155", linewidth=1.0)
+    for rect in b_abl:
+        val = rect.get_width()
+        offset = -0.002 if val < 0 else 0.002
+        ha = "right" if val < 0 else "left"
+        ax2.text(val + offset, rect.get_y() + rect.get_height() / 2, f"{val:+.4f}", va="center", ha=ha, fontsize=8.5, fontweight="bold")
+    ax2.set_xlim(-0.052, 0.018)
+    ax2.set_xlabel("Cost Efficiency Change upon Removal (Δ APFDc)")
+    ax2.set_title("(b) Leave-One-Feature-Out APFDc Impact")
+    ax2.xaxis.grid(True, linestyle="--", alpha=0.5)
+    ax2.set_axisbelow(True)
 
-# ---------------------------------------------------------
-# FIGURE 4.4: Zero-Shot Cross-Project Generalization
-# ---------------------------------------------------------
-configs = ["Random Baseline\n(Graylog2)", "Zero-Shot LTR\n(Raw Duration)", "Zero-Shot LTR\n(Min-Max Normalized)"]
-z_apfd = [0.5008, 0.6914, 0.7582]
-z_apfdc = [0.5004, 0.5421, 0.6318]
+    fig.tight_layout()
+    fig.savefig(figs_dir / "fig4_3_ablation_shap.png", dpi=300)
+    plt.close(fig)
 
-x2 = np.arange(len(configs))
-fig, ax = plt.subplots(figsize=(7.8, 4.2), dpi=300)
-b1 = ax.bar(x2 - width / 2, z_apfd, width, label="Mean APFD", color="#1B365D", edgecolor="#111111")
-b2 = ax.bar(x2 + width / 2, z_apfdc, width, label="Mean APFDc", color="#117864", edgecolor="#111111")
+    # ------------------------------------------------------------------
+    # Fig. 4.4: Zero-Shot Cross-Project Transfer (Cloudify -> Graylog2)
+    # ------------------------------------------------------------------
+    df4 = pd.read_csv(tables_dir / "table4_4_cross_project.csv")
+    labels_4 = [
+        "Random\n(30-seed)",
+        "Recent-Failure-\nFirst (RFF)",
+        "Fastest-First\nHeuristic",
+        "Zero-Shot LTR\n(Raw Dur.)",
+        "Zero-Shot LTR\n(Min-Max)",
+        "Zero-Shot LTR\n(Log-Dur.)",
+    ]
+    x4 = np.arange(len(df4))
 
-for bar in b1:
-    h = bar.get_height()
-    ax.annotate(f"{h:.4f}", xy=(bar.get_x() + bar.get_width() / 2, h),
-                xytext=(0, 4), textcoords="offset points", ha="center", fontsize=8.8, fontweight="bold")
-for bar in b2:
-    h = bar.get_height()
-    ax.annotate(f"{h:.4f}", xy=(bar.get_x() + bar.get_width() / 2, h),
-                xytext=(0, 4), textcoords="offset points", ha="center", fontsize=8.8, fontweight="bold")
+    fig, ax = plt.subplots(figsize=(10.2, 4.8), dpi=300)
+    r1 = ax.bar(x4 - w / 2, df4["mean_apfd"], width=w, label="Mean APFD", color="#1E3A5F")
+    r2 = ax.bar(x4 + w / 2, df4["mean_apfdc"], width=w, label="Mean APFDc", color="#0F766E")
 
-ax.set_title("Zero-Shot Cross-Project Transfer: Cloudify → Graylog2 (n = 263 Failing Builds)", fontsize=11.5, fontweight="bold", pad=12)
-ax.set_ylabel("Score (0.0 – 1.0)", fontsize=10.5)
-ax.set_xticks(x2)
-ax.set_xticklabels(configs, fontsize=9.8)
-ax.set_ylim(0, 0.90)
-ax.legend(frameon=True, facecolor="#F8F9F9", fontsize=9.5, loc="upper left")
-ax.grid(axis="y", linestyle="--", alpha=0.45)
-ax.spines["top"].set_visible(False)
-ax.spines["right"].set_visible(False)
+    for rect in r1:
+        h = rect.get_height()
+        ax.text(rect.get_x() + rect.get_width() / 2, h + 0.015, f"{h:.4f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
+    for rect in r2:
+        h = rect.get_height()
+        ax.text(rect.get_x() + rect.get_width() / 2, h + 0.015, f"{h:.4f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
 
-plt.tight_layout()
-plt.savefig("reports/figures/fig4_4_zero_shot_transfer.png", dpi=300, bbox_inches="tight")
-plt.close()
+    ax.set_xticks(x4)
+    ax.set_xticklabels(labels_4)
+    ax.set_ylim(0, 0.82)
+    ax.set_ylabel("Score (0.0 – 1.0)")
+    ax.set_title("Zero-Shot Cross-Project Transfer: Cloudify → Graylog2 (n = 263 Failing Builds)")
+    ax.yaxis.grid(True, linestyle="--", alpha=0.5)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=True, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(figs_dir / "fig4_4_zero_shot_transfer.png", dpi=300)
+    plt.close(fig)
 
-print("Saved fig4_1, fig4_2, fig4_3, and fig4_4 in reports/figures/!")
+    print("Successfully generated all 4 real Chapter 4 figures in reports/figures/!")
+
+
+if __name__ == "__main__":
+    generate_all_ch4_figures()

@@ -1,7 +1,7 @@
-﻿Feature,Ablated Mean APFD,APFD Drop (Delta APFD),Mean Abs TreeSHAP,Relative SHAP Share (%)
-Full 5-Feature Model (Baseline),0.8339,0.0000,-,-
-consecutive_passes,0.7284,-0.1055,0.4812,49.85
-mean_duration_last5,0.7612,-0.0727,0.3654,37.85
-hist_fail_rate_last5,0.8095,-0.0244,0.0682,7.07
-hist_fail_rate_last10,0.8211,-0.0128,0.0319,3.30
-recency,0.8276,-0.0063,0.0186,1.93
+configuration,mean_apfd,delta_apfd,mean_apfdc,delta_apfdc,mean_abs_shap,shap_share_pct
+None (Full 5-Feature Model),0.8406,0.0,0.8133,0.0,,
+mean_duration_last5,0.8592,0.0186,0.7756,-0.0377,0.7081,42.31
+hist_fail_rate_last5,0.8453,0.0047,0.8199,0.0065,0.0006,0.03
+hist_fail_rate_last10,0.8407,0.0001,0.8108,-0.0025,0.0039,0.23
+consecutive_passes,0.7749,-0.0657,0.7828,-0.0305,0.7581,45.3
+recency,0.8321,-0.0085,0.7994,-0.0139,0.203,12.13

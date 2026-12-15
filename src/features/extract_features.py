@@ -1,120 +1,194 @@
+"""
+extract_features.py
+
+Computes strictly leak-free historical execution metadata features (b < t)
+for Test Case Prioritization (TCP) without using current-build duration or outcomes.
+"""
+
+import argparse
+from collections import defaultdict, deque
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
 
-def compute_historical_features(
-    input_path: str = "data/processed/cloudify_clean.csv",
-    output_path: str = "data/processed/cloudify_features.parquet",
-):
-  print(f"Loading cleaned data from: {input_path}")
-  df = pd.read_csv(input_path)
+def normalize_input_schema(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Maps common RTPTorrent / parsed CSV column variants onto canonical
+    columns: ['build_id', 'test_id', 'target', 'duration'].
+    """
+    df = df.copy()
+    col_map = {}
 
-  # 1. Ensure temporal order by build_id
-  # Builds must be chronological to prevent lookahead bias
-  unique_builds = df["build_id"].drop_duplicates().tolist()
-  build_order_map = {b_id: i for i, b_id in enumerate(unique_builds)}
-  df["build_step"] = df["build_id"].map(build_order_map)
-  df = df.sort_values(by=["build_step"]).reset_index(drop=True)
+    # 1. Build identifier
+    for cand in ["build_id", "travisJobId", "job_id", "build_number", "build"]:
+        if cand in df.columns:
+            col_map[cand] = "build_id"
+            break
 
-  print(f"Processing {len(unique_builds):,} unique CI builds...")
+    # 2. Test identifier
+    for cand in ["test_id", "test_name", "testName", "name", "testcase"]:
+        if cand in df.columns:
+            col_map[cand] = "test_id"
+            break
 
-  # 2. Tracking test-level historical execution states
-  test_history = {}
-  # test_name -> {
-  #     'past_statuses': list of int (0/1),
-  #     'past_durations': list of float,
-  #     'last_seen_build_step': int
-  # }
+    # 3. Binary failure target
+    for cand in ["target", "failed", "is_failed", "failure", "failures", "errors"]:
+        if cand in df.columns:
+            col_map[cand] = "target"
+            break
 
-  features = []
+    # 4. Execution duration
+    for cand in ["duration", "execution_time", "time", "runtime"]:
+        if cand in df.columns:
+            col_map[cand] = "duration"
+            break
 
-  for row in df.itertuples(index=False):
-    t_name = row.test_name
-    b_step = row.build_step
-    status = row.status
-    duration = row.duration
+    df = df.rename(columns=col_map)
 
-    if t_name not in test_history:
-      # Cold start for test
-      h_fail_5 = 0.0
-      h_fail_10 = 0.0
-      consec_passes = 0
-      avg_dur_5 = float(duration)
-      recency = 0
-      test_history[t_name] = {
-          "past_statuses": [],
-          "past_durations": [],
-          "last_seen_step": b_step,
-      }
+    # Derive binary target if only string status/verdict column exists
+    if "target" not in df.columns:
+        for status_col in ["status", "verdict", "result", "outcome"]:
+            if status_col in df.columns:
+                s = df[status_col].astype(str).str.lower().str.strip()
+                df["target"] = s.isin(["fail", "failed", "failure", "error", "errored", "1", "true"]).astype(int)
+                break
+
+    required_cols = {"build_id", "test_id", "target", "duration"}
+    missing = required_cols - set(df.columns)
+    if missing:
+        raise ValueError(
+            f"Missing required columns: {sorted(missing)}. Available columns: {list(df.columns)}"
+        )
+
+    df["target"] = (pd.to_numeric(df["target"], errors="coerce").fillna(0) > 0).astype(int)
+    df["duration"] = pd.to_numeric(df["duration"], errors="coerce")
+    return df
+
+
+def extract_leak_free_features(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Processes builds sequentially in chronological order so that all features
+    for build B_t depend exclusively on execution outcomes in builds b < t.
+
+    Cold-start rules (first-seen test case at build B_t):
+      - mean_duration_last5: median duration of strictly prior builds (b < t),
+        or 1.0s on the initial build (never uses current-build duration).
+      - hist_fail_rate_last5: 0.0
+      - hist_fail_rate_last10: 0.0
+      - consecutive_passes: -1 (distinguishes unseen tests from newly failed tests = 0)
+      - recency: -1 (distinguishes unseen tests from tests run in the previous build = 1)
+    """
+    df = normalize_input_schema(df)
+
+    # Filter corrupted or negative durations
+    df = df[df["duration"].notna() & (df["duration"] >= 0)].reset_index(drop=True)
+
+    # Preserve chronological build appearance sequence
+    if "build_step" not in df.columns:
+        unique_builds = df["build_id"].drop_duplicates().tolist()
+        build_to_step = {b_id: idx for idx, b_id in enumerate(unique_builds)}
+        df["build_step"] = df["build_id"].map(build_to_step)
     else:
-      hist = test_history[t_name]
-      past_stat = hist["past_statuses"]
-      past_dur = hist["past_durations"]
+        df = df.sort_values(by=["build_step"]).reset_index(drop=True)
 
-      # Rolling failure rates
-      h_fail_5 = np.mean(past_stat[-5:]) if len(past_stat) > 0 else 0.0
-      h_fail_10 = np.mean(past_stat[-10:]) if len(past_stat) > 0 else 0.0
+    # Per-test causal state trackers (updated ONLY after a build is emitted)
+    dur_hist_5 = defaultdict(lambda: deque(maxlen=5))
+    fail_hist_5 = defaultdict(lambda: deque(maxlen=5))
+    fail_hist_10 = defaultdict(lambda: deque(maxlen=10))
+    consec_passes = defaultdict(int)
+    last_seen_step = {}
 
-      # Consecutive passes
-      consec = 0
-      for s in reversed(past_stat):
-        if s == 0:
-          consec += 1
+    # Rolling history of prior build durations (b < t) for leak-free cold-start fallback
+    prior_build_durations = deque(maxlen=5000)
+
+    feature_rows = []
+
+    for (build_step, build_id), b_df in df.groupby(["build_step", "build_id"], sort=False):
+        if len(prior_build_durations) > 0:
+            causal_fallback_dur = float(np.median(prior_build_durations))
         else:
-          break
-      consec_passes = consec
+            causal_fallback_dur = 1.0
 
-      # Moving average duration (cost)
-      avg_dur_5 = (
-          np.mean(past_dur[-5:]) if len(past_dur) > 0 else float(duration)
-      )
+        # 1. Read features strictly from prior state (b < t)
+        for row in b_df.itertuples(index=False):
+            tid = row.test_id
+            is_seen = tid in last_seen_step
 
-      # Recency: builds elapsed since last execution
-      recency = b_step - hist["last_seen_step"]
+            if is_seen:
+                mean_dur_5 = float(np.mean(dur_hist_5[tid]))
+                fail_rate_5 = float(np.mean(fail_hist_5[tid]))
+                fail_rate_10 = float(np.mean(fail_hist_10[tid]))
+                c_passes = int(consec_passes[tid])
+                rec = int(build_step - last_seen_step[tid])
+            else:
+                mean_dur_5 = causal_fallback_dur
+                fail_rate_5 = 0.0
+                fail_rate_10 = 0.0
+                c_passes = -1
+                rec = -1
 
-    # Append features for current test run
-    features.append({
-        "build_id": row.build_id,
-        "build_step": b_step,
-        "test_name": t_name,
-        "duration": float(duration),
-        "mean_duration_last5": float(avg_dur_5),
-        "hist_fail_rate_last5": float(h_fail_5),
-        "hist_fail_rate_last10": float(h_fail_10),
-        "consecutive_passes": consec_passes,
-        "recency": recency,
-        "target": int(status),
-    })
+            feature_rows.append(
+                {
+                    "build_step": int(build_step),
+                    "build_id": build_id,
+                    "test_id": tid,
+                    "mean_duration_last5": mean_dur_5,
+                    "hist_fail_rate_last5": fail_rate_5,
+                    "hist_fail_rate_last10": fail_rate_10,
+                    "consecutive_passes": c_passes,
+                    "recency": rec,
+                    "target": int(row.target),
+                    "duration": float(row.duration),
+                }
+            )
 
-    # Update history AFTER feature generation (prevents data leakage)
-    test_history[t_name]["past_statuses"].append(int(status))
-    test_history[t_name]["past_durations"].append(float(duration))
-    test_history[t_name]["last_seen_step"] = b_step
+        # 2. Update historical trackers AFTER all features for build B_t are extracted
+        for row in b_df.itertuples(index=False):
+            tid = row.test_id
+            failed = int(row.target) > 0
+            dur = float(row.duration)
 
-  features_df = pd.DataFrame(features)
+            dur_hist_5[tid].append(dur)
+            fail_hist_5[tid].append(1.0 if failed else 0.0)
+            fail_hist_10[tid].append(1.0 if failed else 0.0)
+            consec_passes[tid] = 0 if failed else (consec_passes[tid] + 1)
+            last_seen_step[tid] = int(build_step)
+            prior_build_durations.append(dur)
 
-  # 3. Save feature matrix
-  out_file = Path(output_path)
-  out_file.parent.mkdir(parents=True, exist_ok=True)
-  features_df.to_parquet(out_file, index=False)
+    return pd.DataFrame(feature_rows)
 
-  print(f"\nFeature extraction complete! Saved to: {out_file}")
-  print(f"Total instances extracted: {len(features_df):,}")
-  print("\nFeature preview:")
-  print(
-      features_df[[
-          "test_name",
-          "hist_fail_rate_last5",
-          "consecutive_passes",
-          "mean_duration_last5",
-          "target",
-      ]].head(5)
-  )
+
+def main():
+    parser = argparse.ArgumentParser(description="Extract leak-free TCP features.")
+    parser.add_argument(
+        "--input",
+        type=str,
+        default="data/processed/cloudify_clean.csv",
+        help="Path to cleaned build log CSV or Parquet file.",
+    )
+    parser.add_argument(
+        "--output",
+        type=str,
+        default="data/processed/cloudify_features.parquet",
+        help="Output path for leak-free feature dataset.",
+    )
+    args = parser.parse_args()
+
+    in_path = Path(args.input)
+    out_path = Path(args.output)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    df_raw = pd.read_parquet(in_path) if in_path.suffix == ".parquet" else pd.read_csv(in_path)
+    df_feat = extract_leak_free_features(df_raw)
+
+    if out_path.suffix == ".parquet":
+        df_feat.to_parquet(out_path, index=False)
+    else:
+        df_feat.to_csv(out_path, index=False)
+
+    print(f"Saved {len(df_feat):,} leak-free rows to {out_path}")
 
 
 if __name__ == "__main__":
-    compute_historical_features(
-        input_path="data/processed/graylog_clean.csv",
-        output_path="data/processed/graylog_features.parquet"
-    )
+    main()

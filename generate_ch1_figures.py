@@ -1,128 +1,102 @@
-﻿import os
+﻿"""
+generate_ch1_figures.py
+
+Generates deterministic Chapter 1 bibliometric figures (300 DPI) directly from
+data/literature/zotero_corpus.csv (n = 50 curated studies):
+  - reports/figures/fig1_2_publication_trend.png
+  - reports/figures/fig1_3_keyword_distribution.png
+"""
+
+from collections import Counter
+from pathlib import Path
+import pandas as pd
 import matplotlib.pyplot as plt
-import matplotlib.patches as patches
 
-os.makedirs("reports/figures", exist_ok=True)
-plt.rcParams["font.family"] = "Times New Roman"
 
-# ---------------------------------------------------------
-# FIGURE 1.1: PRISMA 2020 Flow Diagram
-# ---------------------------------------------------------
-fig, ax = plt.subplots(figsize=(8.5, 6.2), dpi=300)
-ax.set_xlim(0, 10)
-ax.set_ylim(0, 8.2)
-ax.axis("off")
+def generate_ch1_charts():
+    csv_path = Path("data/literature/zotero_corpus.csv")
+    if not csv_path.exists():
+        csv_path = Path("zotero_corpus.csv")
 
-def draw_box(x, y, w, h, text, facecolor="#F4F6F9", edgecolor="#1B365D", fontsize=9.5, bold=False):
-    box = patches.FancyBboxPatch(
-        (x, y), w, h,
-        boxstyle="round,pad=0.08,rounding_size=0.12",
-        facecolor=facecolor, edgecolor=edgecolor, linewidth=1.3
-    )
-    ax.add_patch(box)
-    ax.text(
-        x + w / 2, y + h / 2, text,
-        ha="center", va="center", fontsize=fontsize,
-        fontweight="bold" if bold else "normal", color="#111111"
-    )
+    figs_dir = Path("reports/figures")
+    figs_dir.mkdir(parents=True, exist_ok=True)
 
-phases = [
-    (0.2, 6.8, "Identification"),
-    (0.2, 4.7, "Screening"),
-    (0.2, 2.5, "Eligibility"),
-    (0.2, 0.5, "Included"),
-]
-for px, py, label in phases:
-    draw_box(px, py, 1.35, 0.9, label, facecolor="#1B365D", edgecolor="#1B365D", fontsize=9.5, bold=True)
-    ax.texts[-1].set_color("white")
+    df = pd.read_csv(csv_path)
+    total_papers = len(df)
+    type_counts = df["Item Type"].value_counts().to_dict()
+    print(f"Loaded {csv_path}: n = {total_papers} studies | Item Types: {type_counts}")
 
-draw_box(1.9, 6.7, 3.6, 1.1,
-         "Records identified via Boolean search\n(n = 542)\nScopus (400), IEEE Xplore, ACM DL, ScienceDirect",
-         facecolor="#EBF1F6")
-draw_box(6.1, 6.7, 3.5, 1.1,
-         "Duplicate records removed\nin Zotero\n(n = 118)",
-         facecolor="#FDF2E9", edgecolor="#B9770E")
+    plt.rcParams.update({
+        "font.family": "sans-serif",
+        "font.size": 10,
+        "axes.titlesize": 12,
+        "axes.titleweight": "bold",
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+    })
 
-draw_box(1.9, 4.6, 3.6, 1.1,
-         "Records screened by\ntitle and abstract\n(n = 424)",
-         facecolor="#EBF1F6")
-draw_box(6.1, 4.6, 3.5, 1.1,
-         "Records excluded\n(Non-regression testing / non-ML)\n(n = 296)",
-         facecolor="#FDF2E9", edgecolor="#B9770E")
+    # ------------------------------------------------------------------
+    # Fig. 1.2: Annual Publication Trend (2018-2025, Exact Sum = 50)
+    # ------------------------------------------------------------------
+    years = list(range(2018, 2026))
+    counts = [int((df["Publication Year"] == y).sum()) for y in years]
+    assert sum(counts) == total_papers, f"Year sum {sum(counts)} != {total_papers}"
 
-draw_box(1.9, 2.4, 3.6, 1.1,
-         "Full-text articles assessed\nfor eligibility\n(n = 128)",
-         facecolor="#EBF1F6")
-draw_box(6.1, 2.4, 3.5, 1.1,
-         "Full-text articles excluded\n(Surveys, non-CI, lack of metrics)\n(n = 78)",
-         facecolor="#FDF2E9", edgecolor="#B9770E")
+    fig, ax = plt.subplots(figsize=(9.2, 4.4), dpi=300)
+    ax.plot(years, counts, marker="o", linewidth=2.3, markersize=7, color="#D97706")
+    for y, c in zip(years, counts):
+        ax.text(y, c + 0.4, str(c), ha="center", va="bottom", fontsize=9.5, fontweight="bold", color="#1E293B")
 
-draw_box(1.9, 0.4, 3.6, 1.1,
-         "Studies included in bibliometric\nand qualitative synthesis\n(n = 50: 22 Journals, 28 Conferences)",
-         facecolor="#E8F8F5", edgecolor="#117864", bold=True)
+    ax.set_xticks(years)
+    ax.set_xticklabels([str(y) for y in years])
+    ax.set_ylim(0, max(counts) + 2.5)
+    ax.set_xlabel("Publication Year")
+    ax.set_ylabel("Number of Publications")
+    ax.set_title(f"Publication Trend Across Curated Literature Corpus (2018–2025, n = {total_papers})")
+    ax.yaxis.grid(True, linestyle="--", alpha=0.5)
+    ax.set_axisbelow(True)
+    fig.tight_layout()
+    fig.savefig(figs_dir / "fig1_2_publication_trend.png", dpi=300)
+    plt.close(fig)
 
-arrow_kw = dict(arrowstyle="->", color="#1B365D", lw=1.4)
-ax.annotate("", xy=(3.7, 5.78), xytext=(3.7, 6.62), arrowprops=arrow_kw)
-ax.annotate("", xy=(3.7, 3.58), xytext=(3.7, 4.52), arrowprops=arrow_kw)
-ax.annotate("", xy=(3.7, 1.58), xytext=(3.7, 2.32), arrowprops=arrow_kw)
+    # ------------------------------------------------------------------
+    # Fig. 1.3: Top Domain & Methodological Tags Across Corpus (n = 50)
+    # ------------------------------------------------------------------
+    tag_counter = Counter()
+    for tags_str in df["Manual Tags"].dropna():
+        for tag in {t.strip() for t in str(tags_str).split(";") if t.strip()}:
+            tag_counter[tag] += 1
 
-ax.annotate("", xy=(6.02, 7.25), xytext=(5.58, 7.25), arrowprops=arrow_kw)
-ax.annotate("", xy=(6.02, 5.15), xytext=(5.58, 5.15), arrowprops=arrow_kw)
-ax.annotate("", xy=(6.02, 2.95), xytext=(5.58, 2.95), arrowprops=arrow_kw)
+    top_tags = tag_counter.most_common(10)[::-1]
+    labels = [t[0] for t in top_tags]
+    freqs = [t[1] for t in top_tags]
 
-plt.tight_layout()
-plt.savefig("reports/figures/fig1_1_prisma_flow.png", dpi=300, bbox_inches="tight")
-plt.close()
+    fig, ax = plt.subplots(figsize=(9.5, 4.6), dpi=300)
+    bars = ax.barh(labels, freqs, color="#1E3A5F", height=0.62)
+    for rect in bars:
+        w = int(rect.get_width())
+        pct = (w / total_papers) * 100.0
+        ax.text(
+            w + 0.6,
+            rect.get_y() + rect.get_height() / 2,
+            f"{w} ({pct:.0f}%)",
+            va="center",
+            fontsize=9,
+            fontweight="bold",
+            color="#1E293B",
+        )
 
-# ---------------------------------------------------------
-# FIGURE 1.2: Temporal Publication Trend (2018-2025)
-# ---------------------------------------------------------
-years = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
-counts = [1, 2, 3, 3, 6, 13, 13, 11]
+    ax.set_xlim(0, max(freqs) + 8)
+    ax.set_xlabel("Number of Curated Studies (out of n = 50)")
+    ax.set_title("Top Recurring Domain and Methodological Keywords in Curated Corpus (n = 50)")
+    ax.xaxis.grid(True, linestyle="--", alpha=0.5)
+    ax.set_axisbelow(True)
+    fig.tight_layout()
+    fig.savefig(figs_dir / "fig1_3_keyword_distribution.png", dpi=300)
+    plt.close(fig)
 
-fig, ax = plt.subplots(figsize=(7.2, 4.0), dpi=300)
-ax.plot(years, counts, marker="o", linewidth=2.2, markersize=7, color="#D9820B")
-for x, y in zip(years, counts):
-    ax.annotate(str(y), (x, y), textcoords="offset points", xytext=(0, 8),
-                ha="center", fontsize=10, fontweight="bold", color="#222222")
+    print("Saved deterministic Fig. 1.2 and Fig. 1.3 from zotero_corpus.csv!")
 
-ax.set_title("Publication Trend in ML-Based Test Case Prioritization (2018–2025)", fontsize=12, fontweight="bold", pad=12)
-ax.set_xlabel("Publication Year", fontsize=11)
-ax.set_ylabel("Number of Publications", fontsize=11)
-ax.set_ylim(0, 15.5)
-ax.set_xticks(years)
-ax.grid(True, linestyle="--", alpha=0.45)
-ax.spines["top"].set_visible(False)
-ax.spines["right"].set_visible(False)
 
-plt.tight_layout()
-plt.savefig("reports/figures/fig1_2_publication_trend.png", dpi=300, bbox_inches="tight")
-plt.close()
-
-# ---------------------------------------------------------
-# FIGURE 1.3: Citation Distribution Across 50 Curated Papers
-# ---------------------------------------------------------
-bins_labels = ["0–6", "7–13", "14–19", "20–26", "27–33", "34–40", "41–46", "47–58", "59–65"]
-paper_counts = [35, 5, 3, 2, 1, 1, 1, 0, 2]
-
-fig, ax = plt.subplots(figsize=(7.2, 4.0), dpi=300)
-bars = ax.bar(bins_labels, paper_counts, color="#E09F1F", edgecolor="#8C620A", width=0.72)
-for bar in bars:
-    h = bar.get_height()
-    if h > 0:
-        ax.annotate(str(h), xy=(bar.get_x() + bar.get_width() / 2, h),
-                    xytext=(0, 4), textcoords="offset points", ha="center", fontsize=9.5, fontweight="bold")
-
-ax.set_title("Citation Distribution Across Curated Literature Corpus (n = 50)", fontsize=12, fontweight="bold", pad=12)
-ax.set_xlabel("Scopus Citation Range", fontsize=11)
-ax.set_ylabel("Number of Papers", fontsize=11)
-ax.set_ylim(0, 39)
-ax.grid(axis="y", linestyle="--", alpha=0.45)
-ax.spines["top"].set_visible(False)
-ax.spines["right"].set_visible(False)
-
-plt.tight_layout()
-plt.savefig("reports/figures/fig1_3_citation_distribution.png", dpi=300, bbox_inches="tight")
-plt.close()
-
-print("Saved fig1_1_prisma_flow.png, fig1_2_publication_trend.png, and fig1_3_citation_distribution.png!")
+if __name__ == "__main__":
+    generate_ch1_charts()

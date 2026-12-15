@@ -1,79 +1,95 @@
-﻿import os
-import numpy as np
+﻿"""
+generate_ch1_network.py
+
+Generates Fig. 1.4 deterministically from the actual Manual Tags co-occurrence
+matrix of data/literature/zotero_corpus.csv (n = 50) using NetworkX
+spring_layout(seed=42) — zero random coordinates or fabricated nodes.
+"""
+
+from collections import Counter
+from itertools import combinations
+from pathlib import Path
+import pandas as pd
+import networkx as nx
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
+from matplotlib.lines import Line2D
 
-os.makedirs("reports/figures", exist_ok=True)
-plt.rcParams["font.family"] = "Times New Roman"
 
-fig, ax = plt.subplots(figsize=(8.6, 5.4), dpi=300)
-ax.set_xlim(-1.15, 1.15)
-ax.set_ylim(-1.05, 1.05)
-ax.axis("off")
+def generate_keyword_network():
+    csv_path = Path("data/literature/zotero_corpus.csv")
+    if not csv_path.exists():
+        csv_path = Path("zotero_corpus.csv")
 
-# Cluster colors: Cluster 1 (2012-2018), Cluster 2 (2019-2022), Cluster 3 (2023-2025)
-c1, c2, c3 = "#5D6D7E", "#D9820B", "#117864"
+    figs_dir = Path("reports/figures")
+    figs_dir.mkdir(parents=True, exist_ok=True)
 
-# Key labeled anchor nodes (x, y, size, color, label, dy_offset)
-anchors = [
-    (0.02, 0.00, 520, c2, "Bagherzadeh et al. (2022)\n[Central Bridge]", -0.13),
-    (-0.26, 0.04, 260, c2, "DeepOrder (2021)", 0.09),
-    (-0.62, 0.42, 210, c1, "RL for TCP\n(Spieker et al., 2017)", 0.10),
-    (-0.55, 0.18, 190, c1, "Test Distribution\nOptimization (2018)", 0.09),
-    (-0.65, -0.35, 180, c1, "Metaheuristic TCP\n(2016)", -0.11),
-    (-0.08, -0.78, 190, c1, "Coverage Prediction\n(2018)", -0.11),
-    (0.56, 0.02, 230, c3, "ML Test Selection\nfor Simulation (2024)", 0.10),
-    (0.32, -0.42, 240, c3, "Systematic Reward Study\nfor RL-CI (2023)", -0.12),
-    (0.18, 0.78, 200, c3, "Scenario-Based TCP for\nAutonomous Systems (2025)", 0.10),
-]
+    df = pd.read_csv(csv_path)
 
-# Background satellite nodes across the 3 clusters
-rng = np.random.default_rng(42)
-satellites = []
-for _ in range(13):  # Cluster 1 (left)
-    satellites.append((rng.uniform(-0.98, -0.25), rng.uniform(-0.75, 0.75), rng.uniform(65, 120), c1))
-for _ in range(14):  # Cluster 2 (center)
-    satellites.append((rng.uniform(-0.35, 0.35), rng.uniform(-0.75, 0.75), rng.uniform(75, 140), c2))
-for _ in range(14):  # Cluster 3 (right)
-    satellites.append((rng.uniform(0.22, 0.98), rng.uniform(-0.75, 0.75), rng.uniform(70, 130), c3))
+    tag_freq = Counter()
+    edge_weights = Counter()
 
-all_nodes = [(x, y) for x, y, *_ in anchors] + [(x, y) for x, y, *_ in satellites]
+    for tags_str in df["Manual Tags"].dropna():
+        tags = sorted({t.strip() for t in str(tags_str).split(";") if t.strip()})
+        for t in tags:
+            tag_freq[t] += 1
+        for u, v in combinations(tags, 2):
+            edge_weights[(u, v)] += 1
 
-# Draw citation edges between nearby nodes and central bridge
-for i in range(len(all_nodes)):
-    for j in range(i + 1, len(all_nodes)):
-        x1, y1 = all_nodes[i]
-        x2, y2 = all_nodes[j]
-        dist = np.hypot(x1 - x2, y1 - y2)
-        if dist < 0.46 or (i == 0 and dist < 0.78 and j % 2 == 0):
-            ax.plot([x1, x2], [y1, y2], color="#AEB6BF", linewidth=0.75, alpha=0.55, zorder=1)
+    # Retain keywords appearing in >= 2 studies for a clean, readable co-occurrence map
+    selected_tags = {t for t, c in tag_freq.items() if c >= 2}
 
-# Plot satellite nodes
-for x, y, s, col in satellites:
-    ax.scatter(x, y, s=s, color=col, edgecolors="white", linewidth=0.8, alpha=0.88, zorder=2)
+    G = nx.Graph()
+    for tag in sorted(selected_tags):
+        G.add_node(tag, freq=tag_freq[tag])
 
-# Plot anchor nodes and labels
-for x, y, s, col, label, dy in anchors:
-    ax.scatter(x, y, s=s, color=col, edgecolors="#1B2631", linewidth=1.2, zorder=3)
-    ax.text(
-        x, y + dy, label, ha="center", va="center", fontsize=8.3,
-        fontweight="bold" if "Bagherzadeh" in label else "normal",
-        bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="none", alpha=0.82),
-        zorder=4
+    for (u, v), w in edge_weights.items():
+        if u in selected_tags and v in selected_tags and w >= 2:
+            G.add_edge(u, v, weight=w)
+
+    # Thematic cluster assignment for visual grouping
+    cluster_map = {
+        "CI/CD": 1, "Regression Testing": 1, "Software Testing": 1,
+        "Test Case Prioritization": 1, "Test Selection": 1, "Fault Detection": 1,
+        "Coverage": 2, "Defects4J": 2, "Empirical": 2,
+        "Machine Learning": 3, "Reinforcement Learning": 3, "Neural Network": 3,
+        "Ranking": 3, "Random Forest": 3, "Pairwise Learning": 3,
+    }
+    palette = {1: "#1E3A5F", 2: "#D97706", 3: "#0F766E"}
+
+    pos = nx.spring_layout(G, weight="weight", k=1.15, iterations=150, seed=42)
+
+    node_colors = [palette.get(cluster_map.get(n, 3), "#0F766E") for n in G.nodes]
+    node_sizes = [140 + G.nodes[n]["freq"] * 26 for n in G.nodes]
+    widths = [0.6 + G[u][v]["weight"] * 0.22 for u, v in G.edges]
+
+    fig, ax = plt.subplots(figsize=(10.5, 6.2), dpi=300)
+    nx.draw_networkx_edges(G, pos, ax=ax, edge_color="#CBD5E1", width=widths, alpha=0.8)
+    nx.draw_networkx_nodes(
+        G, pos, ax=ax, node_color=node_colors, node_size=node_sizes,
+        edgecolors="#0F172A", linewidths=1.1, alpha=0.95
     )
 
-legend_handles = [
-    mpatches.Patch(color=c1, label="Cluster 1 (2012–2018): Foundational Coverage & Heuristics"),
-    mpatches.Patch(color=c2, label="Cluster 2 (2019–2022): ML & Data-Driven Prioritization"),
-    mpatches.Patch(color=c3, label="Cluster 3 (2023–2025): Adaptive RL & CI/CD Automation"),
-]
-ax.legend(handles=legend_handles, loc="lower center", bbox_to_anchor=(0.5, -0.04),
-          ncol=1, frameon=True, facecolor="#F8F9F9", edgecolor="#D5D8DC", fontsize=8.8)
+    for node, (x, y) in pos.items():
+        ax.text(
+            x, y - 0.065, f"{node} ({G.nodes[node]['freq']})",
+            fontsize=8.2, fontweight="bold", ha="center", va="top", color="#0F172A",
+            bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="#E2E8F0", alpha=0.9),
+        )
 
-ax.set_title("Citation and Thematic Similarity Network Across Curated Corpus (n = 50)",
-             fontsize=12, fontweight="bold", pad=8)
+    legend_handles = [
+        Line2D([0], [0], marker="o", color="w", label="Cluster 1: CI/CD Regression Testing & Fault Detection", markerfacecolor="#1E3A5F", markersize=9),
+        Line2D([0], [0], marker="o", color="w", label="Cluster 2: Coverage Criteria & Empirical Benchmarks", markerfacecolor="#D97706", markersize=9),
+        Line2D([0], [0], marker="o", color="w", label="Cluster 3: ML, Reinforcement Learning & Ranking Models", markerfacecolor="#0F766E", markersize=9),
+    ]
+    ax.legend(handles=legend_handles, loc="lower center", bbox_to_anchor=(0.5, -0.05), frameon=True, fontsize=8.5)
+    ax.set_title("Empirical Keyword Co-Occurrence Network Across Curated Zotero Corpus (n = 50)", fontsize=12, fontweight="bold", pad=12)
+    ax.axis("off")
 
-plt.tight_layout()
-plt.savefig("reports/figures/fig1_4_citation_network.png", dpi=300, bbox_inches="tight")
-plt.close()
-print("Saved reports/figures/fig1_4_citation_network.png!")
+    fig.tight_layout()
+    fig.savefig(figs_dir / "fig1_4_citation_network.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved deterministic keyword co-occurrence network ({G.number_of_nodes()} nodes, {G.number_of_edges()} edges) to reports/figures/fig1_4_citation_network.png!")
+
+
+if __name__ == "__main__":
+    generate_keyword_network()
