@@ -50,12 +50,15 @@ python src/features/extract_features.py --input data/processed/graylog_clean.csv
 
 python src/models/evaluate_prioritizer.py      # RQ1 -> reports/tables/table4_1, table4_2
 python src/models/explain_model.py             # RQ2 -> reports/tables/table4_3
+python src/models/local_shap.py                # RQ2 -> local SHAP statistics (Section 4.3.2)
 python src/models/evaluate_generalization.py   # RQ3 -> reports/tables/table4_4
 
-python generate_ch1_figures.py
-python generate_ch1_network.py
-python generate_ch4_figures.py
-python generate_ch5_figure.py                  # also redraws Fig. 2.1 and 3.1
+python generate_ch1_figures.py                 # Figs. 1.1-1.3
+python generate_ch1_network.py                 # Fig. 1.4
+python generate_ch2_figure.py                  # Fig. 2.1
+python generate_ch3_figure.py                  # Fig. 3.1
+python generate_ch4_figures.py                 # Figs. 4.1-4.4
+python generate_ch5_figure.py                  # Fig. 5.1
 ```
 
 All numbers are deterministic except latency, which depends on the computer.

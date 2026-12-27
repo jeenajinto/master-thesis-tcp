@@ -1,4 +1,4 @@
-"""
+﻿"""
 generate_ch4_figures.py
 
 Generates all Chapter 4 high-resolution (300 DPI) figures directly from the
@@ -30,7 +30,7 @@ def generate_all_ch4_figures():
     })
 
     # ------------------------------------------------------------------
-    # Fig. 4.1: Within-Project APFD & APFDc Comparison (Cloudify, n=96)
+    # Fig. 4.1: Within-Project APFD & APFDc Comparison (Cloudify, n=112)
     # ------------------------------------------------------------------
     df1 = pd.read_csv(tables_dir / "table4_1_within_project.csv")
     n_builds = len(pd.read_csv(tables_dir / "table4_2_latency_raw.csv"))
@@ -68,7 +68,7 @@ def generate_all_ch4_figures():
     plt.close(fig)
 
     # ------------------------------------------------------------------
-    # Fig. 4.2: Real Per-Build Inference Latency Distribution (n=96)
+    # Fig. 4.2: Real Per-Build Inference Latency Distribution (n=112)
     # ------------------------------------------------------------------
     df2 = pd.read_csv(tables_dir / "table4_2_latency_raw.csv")
     lat = df2["latency_ms"].to_numpy()
