@@ -62,7 +62,7 @@ draw_node(9.05, 2.85, 2.2, 2.55,
 # Graylog2 Branch (Bottom)
 draw_node(0.25, 0.45, 2.5, 2.1,
           "RTPTorrent: Graylog2",
-          "1,294,180 Executions\nFailure Rate: 0.03%\n263 Failing Builds",
+          "1,373,749 Executions\nFailure Rate: 0.03%\n263 Failing Builds",
           bg="#FDEDEC", border="#78281F", title_bg="#78281F")
 
 draw_node(3.25, 0.45, 2.5, 2.1,
