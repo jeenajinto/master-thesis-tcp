@@ -84,8 +84,12 @@ def extract_leak_free_features(df: pd.DataFrame) -> pd.DataFrame:
     # Filter corrupted or negative durations
     df = df[df["duration"].notna() & (df["duration"] >= 0)].reset_index(drop=True)
 
-    # Preserve chronological build appearance sequence
+    # Chronological build order. RTPTorrent rows are NOT stored in time order,
+    # so builds are ordered by Travis CI job ID, which Travis assigns in
+    # increasing order over time. A stable sort keeps the test order inside
+    # each build unchanged.
     if "build_step" not in df.columns:
+        df = df.sort_values(by="build_id", kind="mergesort").reset_index(drop=True)
         unique_builds = df["build_id"].drop_duplicates().tolist()
         build_to_step = {b_id: idx for idx, b_id in enumerate(unique_builds)}
         df["build_step"] = df["build_id"].map(build_to_step)
@@ -170,7 +174,7 @@ def main():
     parser.add_argument(
         "--output",
         type=str,
-        default="data/processed/cloudify_features.parquet",
+        default="data/processed/cloudify_features.csv",
         help="Output path for leak-free feature dataset.",
     )
     args = parser.parse_args()

@@ -39,6 +39,12 @@ def train_lambdamart_ranker(
         learning_rate=learning_rate,
         num_leaves=num_leaves,
         random_state=random_state,
+        # Single-threaded, deterministic training so results are identical
+        # on every computer (multi-threaded sums can differ slightly).
+        n_jobs=1,
+        deterministic=True,
+        force_row_wise=True,
+        verbose=-1,
     )
     ranker.fit(train_df[feature_cols], train_df["target"], group=train_groups)
     return ranker

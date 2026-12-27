@@ -15,6 +15,7 @@ import shap
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from src.evaluation.metrics import compute_apfd, compute_apfdc
+from src.models.splits import chronological_split
 from src.models.ranker import FEATURE_COLS, train_lambdamart_ranker, compute_positive_propensity
 
 
@@ -43,16 +44,12 @@ def evaluate_subset(train_df, test_df, failing_builds, cols):
 
 
 def run_ablation_and_shap():
-    data_path = Path("data/processed/cloudify_features.parquet")
+    data_path = Path("data/processed/cloudify_features.csv")
     out_dir = Path("reports/tables")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    df = pd.read_parquet(data_path).sort_values(by=["build_step"]).reset_index(drop=True)
-    unique_builds = df["build_id"].unique()
-    split_idx = int(len(unique_builds) * 0.8)
-
-    train_df = df[df["build_id"].isin(set(unique_builds[:split_idx]))].copy()
-    test_df = df[df["build_id"].isin(set(unique_builds[split_idx:]))].copy()
+    df = pd.read_csv(data_path).sort_values(by=["build_step"], kind="mergesort").reset_index(drop=True)
+    train_df, test_df, _, _ = chronological_split(df)
 
     test_fail_counts = test_df.groupby("build_id")["target"].sum()
     failing_builds = [

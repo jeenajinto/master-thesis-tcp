@@ -1,7 +1,7 @@
 configuration,mean_apfd,delta_apfd,mean_apfdc,delta_apfdc,mean_abs_shap,shap_share_pct
-None (Full 5-Feature Model),0.8406,0.0,0.8133,0.0,,
-mean_duration_last5,0.8592,0.0186,0.7756,-0.0377,0.7081,42.31
-hist_fail_rate_last5,0.8453,0.0047,0.8199,0.0065,0.0006,0.03
-hist_fail_rate_last10,0.8407,0.0001,0.8108,-0.0025,0.0039,0.23
-consecutive_passes,0.7749,-0.0657,0.7828,-0.0305,0.7581,45.3
-recency,0.8321,-0.0085,0.7994,-0.0139,0.203,12.13
+None (Full 5-Feature Model),0.9469,0.0,0.8975,0.0,,
+mean_duration_last5,0.9395,-0.0075,0.8934,-0.0041,0.7747,53.91
+hist_fail_rate_last5,0.9511,0.0042,0.9029,0.0054,0.0043,0.3
+hist_fail_rate_last10,0.9498,0.0028,0.9023,0.0048,0.0389,2.7
+consecutive_passes,0.9315,-0.0154,0.8769,-0.0206,0.6028,41.94
+recency,0.957,0.01,0.9045,0.007,0.0165,1.15

@@ -17,6 +17,7 @@ from scipy.stats import wilcoxon
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from src.evaluation.metrics import compute_apfd, compute_apfdc
+from src.models.splits import chronological_split
 from src.models.ranker import FEATURE_COLS, train_lambdamart_ranker, score_build
 from src.models.baselines import (
     evaluate_random_baseline,
@@ -26,20 +27,18 @@ from src.models.baselines import (
 
 
 def run_generalization():
-    cloudify_path = Path("data/processed/cloudify_features.parquet")
-    graylog_path = Path("data/processed/graylog_features.parquet")
+    cloudify_path = Path("data/processed/cloudify_features.csv")
+    graylog_path = Path("data/processed/graylog_features.csv")
     out_dir = Path("reports/tables")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    df_cloudify = pd.read_parquet(cloudify_path).sort_values(by=["build_step"]).reset_index(drop=True)
-    unique_c_builds = df_cloudify["build_id"].unique()
-    train_c_builds = set(unique_c_builds[: int(len(unique_c_builds) * 0.8)])
-    train_df = df_cloudify[df_cloudify["build_id"].isin(train_c_builds)].copy()
+    df_cloudify = pd.read_csv(cloudify_path).sort_values(by=["build_step"], kind="mergesort").reset_index(drop=True)
+    train_df, _, _, _ = chronological_split(df_cloudify)
 
-    print(f"Training source LightGBM ranker on {len(train_df):,} Cloudify rows (80% split)...")
+    print(f"Training source LightGBM ranker on {len(train_df):,} Cloudify rows (chronological training split)...")
     ranker = train_lambdamart_ranker(train_df, feature_cols=FEATURE_COLS)
 
-    df_graylog = pd.read_parquet(graylog_path).sort_values(by=["build_step"]).reset_index(drop=True)
+    df_graylog = pd.read_csv(graylog_path).sort_values(by=["build_step"], kind="mergesort").reset_index(drop=True)
     g_fail_counts = df_graylog.groupby("build_id")["target"].sum()
     failing_g_builds = [
         b_id for b_id in g_fail_counts[g_fail_counts > 0].index

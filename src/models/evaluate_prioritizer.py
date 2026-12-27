@@ -19,6 +19,7 @@ from scipy.stats import wilcoxon
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 from src.evaluation.metrics import compute_apfd, compute_apfdc
+from src.models.splits import chronological_split
 from src.models.ranker import FEATURE_COLS, train_lambdamart_ranker, score_build
 from src.models.baselines import (
     evaluate_random_baseline,
@@ -35,24 +36,20 @@ def bootstrap_ci(values: list[float], n_boot: int = 1000, seed: int = 42) -> tup
 
 
 def run_evaluation():
-    data_path = Path("data/processed/cloudify_features.parquet")
+    data_path = Path("data/processed/cloudify_features.csv")
     out_dir = Path("reports/tables")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"Loading leak-free feature dataset from: {data_path} ...")
-    df = pd.read_parquet(data_path).sort_values(by=["build_step"]).reset_index(drop=True)
+    df = pd.read_csv(data_path).sort_values(by=["build_step"], kind="mergesort").reset_index(drop=True)
 
     unique_builds = df["build_id"].unique()
     total_builds = len(unique_builds)
     build_fail_counts = df.groupby("build_id")["target"].sum()
     failing_builds_total = int((build_fail_counts > 0).sum())
 
-    split_idx = int(total_builds * 0.8)
-    train_builds = set(unique_builds[:split_idx])
-    test_builds = set(unique_builds[split_idx:])
-
-    train_df = df[df["build_id"].isin(train_builds)].copy()
-    test_df = df[df["build_id"].isin(test_builds)].copy()
+    train_df, test_df, split_idx, _ = chronological_split(df)
+    print(f"Chronological split after build {split_idx:,} of {total_builds:,}")
 
     print(f"Total builds: {total_builds:,} | Total failing builds: {failing_builds_total}")
     print(f"Train rows: {len(train_df):,} | Test rows: {len(test_df):,}")

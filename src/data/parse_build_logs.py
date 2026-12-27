@@ -2,7 +2,7 @@ from pathlib import Path
 import pandas as pd
 
 
-def parse_cloudify_dataset(csv_path: str):
+def parse_cloudify_dataset(csv_path: str, out_path: str):
   print(f"Loading raw dataset from: {csv_path} ...")
   df = pd.read_csv(csv_path, low_memory=False)
 
@@ -24,9 +24,11 @@ def parse_cloudify_dataset(csv_path: str):
   )
 
   # Clean invalid durations and drop NaNs
-  df["duration"] = pd.to_numeric(df["duration"], errors="coerce").fillna(0.0)
+  df["duration"] = pd.to_numeric(df["duration"], errors="coerce")
   df_clean = df[["build_id", "test_name", "duration", "status"]].dropna()
   df_clean = df_clean[df_clean["duration"] >= 0]
+  # Chronological order: Travis CI job IDs increase over time
+  df_clean = df_clean.sort_values(by="build_id", kind="mergesort").reset_index(drop=True)
 
   # Display summary stats
   total_runs = len(df_clean)
@@ -45,16 +47,17 @@ def parse_cloudify_dataset(csv_path: str):
   print("=" * 45)
 
   # Save cleaned data
-  out_dir = Path("data/processed")
-  out_dir.mkdir(parents=True, exist_ok=True)
-  #out_path = out_dir / "cloudify_clean.csv"
-  out_path = out_dir / "graylog_clean.csv"
+  out_path = Path(out_path)
+  out_path.parent.mkdir(parents=True, exist_ok=True)
   df_clean.to_csv(out_path, index=False)
   print(f"\nSuccessfully cleaned and saved to: {out_path}")
   return df_clean
 
 
 if __name__ == "__main__":
-  #parse_cloudify_dataset("data/raw/cloudify.csv")
-  # Process Graylog
-    parse_cloudify_dataset("data/raw/graylog.csv")
+  import argparse
+  parser = argparse.ArgumentParser(description="Clean an RTPTorrent test-result CSV.")
+  parser.add_argument("--input", required=True, help="e.g. data/raw/cloudify.csv")
+  parser.add_argument("--output", required=True, help="e.g. data/processed/cloudify_clean.csv")
+  args = parser.parse_args()
+  parse_cloudify_dataset(args.input, args.output)

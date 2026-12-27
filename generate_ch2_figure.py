@@ -1,4 +1,4 @@
-﻿import os
+import os
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
@@ -47,7 +47,7 @@ stage_box(
 stage_box(
     6.25, 2.5, 2.55, 3.1,
     "3. Cost-Aware Scaling",
-    "Two-Tier Runtime Fusion\n--------------------\nScore = y_hat / (dur + eps)\n\n• Balances APFD & APFDc\n• Prioritizes Fast Failures\n• Latency: 3.76 ms/build",
+    "Two-Tier Runtime Fusion\n--------------------\nScore = y_hat+ / (1 + d_norm)\n\n• Balances APFD & APFDc\n• Prioritizes Fast Failures\n• Latency: 2.02 ms/build",
     header_col="#B9770E", fill_col="#FEF9E7"
 )
 
@@ -62,7 +62,7 @@ stage_box(
 stage_box(
     1.5, 0.35, 4.1, 1.55,
     "TreeSHAP Explainability Module",
-    "Exact Game-Theoretic Attribution: F(x) = phi_0 + sum(phi_k)\nAudits feature contributions (87.7% streak + duration dominance)",
+    "Exact Game-Theoretic Attribution: F(x) = phi_0 + sum(phi_k)\nAudits feature contributions (duration + streak = 95.9%)",
     header_col="#5B2C6F", fill_col="#F5EEF8"
 )
 

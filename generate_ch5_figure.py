@@ -1,4 +1,4 @@
-﻿import os
+import os
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
@@ -48,7 +48,7 @@ stage_box(
 stage_box(
     6.25, 2.5, 2.55, 3.1,
     "3. Cost-Aware Scaling",
-    "Two-Tier Runtime Fusion\n--------------------\nScore = y_hat / (dur + eps)\n\n• Balances APFD & APFDc\n• Prioritizes Fast Failures\n• Latency: 3.88 ms/build",
+    "Two-Tier Runtime Fusion\n--------------------\nScore = y_hat+ / (1 + d_norm)\n\n• Balances APFD & APFDc\n• Prioritizes Fast Failures\n• Latency: 2.02 ms/build",
     header_col="#B9770E", fill_col="#FEF9E7"
 )
 
@@ -63,7 +63,7 @@ stage_box(
 stage_box(
     1.5, 0.35, 4.1, 1.55,
     "TreeSHAP Explainability Module",
-    "Exact Game-Theoretic Attribution: F(x) = phi_0 + sum(phi_k)\nAudits feature contributions (87.6% streak + duration dominance)",
+    "Exact Game-Theoretic Attribution: F(x) = phi_0 + sum(phi_k)\nAudits feature contributions (duration + streak = 95.9%)",
     header_col="#5B2C6F", fill_col="#F5EEF8"
 )
 
@@ -129,22 +129,22 @@ def draw_node(x, y, w, h, title, desc, bg="#F4F6F9", border="#1B365D", title_bg=
 # Cloudify Branch (Top)
 draw_node(0.25, 3.3, 2.5, 2.1,
           "RTPTorrent: Cloudify",
-          "295,132 Test Executions\nFailure Rate: 0.21%\nCausal Window (B < t)",
+          "295,132 Test Executions\nFailure Rate: 0.24%\nOrdered by Job ID (b < t)",
           bg="#EBF1F6", border="#1B365D", title_bg="#1B365D")
 
 draw_node(3.25, 4.25, 2.5, 1.15,
-          "Train Set (First 80%)",
-          "235,216 Executions\nFits LightGBM LambdaMART",
+          "Train Set (Earlier Builds)",
+          "95,470 Executions\nFits LightGBM LambdaMART",
           bg="#E8F8F5", border="#117864")
 
 draw_node(3.25, 2.85, 2.5, 1.15,
-          "Test Set (Final 20%)",
-          "59,916 Executions\n96 Held-Out Failing Builds",
+          "Test Set (Later Builds)",
+          "199,662 Executions\n112 Held-Out Failing Builds",
           bg="#FEF9E7", border="#B9770E")
 
 draw_node(6.3, 4.25, 2.35, 1.15,
           "Trained Ranker",
-          "100 Trees, 31 Leaves\nCost Scaling: y_hat / dur",
+          "100 Trees, 31 Leaves\nCost: y_hat+ / (1 + d_norm)",
           bg="#E8F8F5", border="#117864")
 
 draw_node(9.05, 2.85, 2.2, 2.55,
@@ -165,7 +165,7 @@ draw_node(3.25, 0.45, 2.5, 2.1,
 
 draw_node(6.3, 0.45, 4.95, 2.1,
           "RQ3: Zero-Shot Cross-Project Generalization",
-          "Evaluates Cloudify-trained model directly on 263 unseen Graylog2 builds\nCompares Random vs. Raw Duration vs. Normalized Duration (APFD & APFDc)",
+          "Cloudify-trained model on 263 unseen Graylog2 builds\nvs. Random, RFF, Fastest-First; 3 Duration Scalings",
           bg="#EBF1F6", border="#1B365D", title_bg="#1B365D")
 
 # Arrows
@@ -227,7 +227,7 @@ draw_box(0.25, 3.2, 2.45, 2.1,
 
 draw_box(3.20, 3.2, 2.65, 2.1,
          "2. Stateless LTR Service",
-         "Fetches 5 Causal Features\nLightGBM Inference + Cost\nScore = y_hat / (dur + eps)\nLatency: 3.88 ms/build",
+         "Fetches 5 Causal Features\nLightGBM Inference + Cost\nScore = y_hat+ / (1 + d_norm)\nLatency: 2.02 ms/build",
          hdr_col="#1B365D", bg_col="#EBF1F6")
 
 draw_box(6.35, 3.2, 2.55, 2.1,
@@ -243,12 +243,12 @@ draw_box(9.40, 3.2, 2.35, 2.1,
 # Bottom Asynchronous Feedback & Governance Loop
 draw_box(1.5, 0.4, 4.1, 1.85,
          "Causal Metadata Store (GDPR-Compliant)",
-         "Stores Non-Personal Telemetry Only (test_id, status, duration)\nUpdates Rolling Windows (w=5, w=10) & Consecutive Pass Streaks",
+         "Non-Personal Telemetry Only (test_id, status, duration)\nRolling Windows (w=5, w=10) & Pass Streaks",
          hdr_col="#5B2C6F", bg_col="#F5EEF8")
 
 draw_box(6.4, 0.4, 4.1, 1.85,
          "MLOps Drift & Fallback Governance",
-         "Monitors 20-Build Rolling APFD | Bi-Weekly Shadow Retraining\nAutomatic Fastest-First Circuit Breaker if Service Timeout > 10 ms",
+         "Proposed: Rolling APFD Monitoring, Periodic Retraining\nFallback to Default Order if Ranking > 10 ms",
          hdr_col="#78281F", bg_col="#FDEDEC")
 
 # Synchronous arrows

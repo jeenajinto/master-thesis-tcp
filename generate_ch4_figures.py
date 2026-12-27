@@ -1,4 +1,4 @@
-﻿"""
+"""
 generate_ch4_figures.py
 
 Generates all Chapter 4 high-resolution (300 DPI) figures directly from the
@@ -33,6 +33,7 @@ def generate_all_ch4_figures():
     # Fig. 4.1: Within-Project APFD & APFDc Comparison (Cloudify, n=96)
     # ------------------------------------------------------------------
     df1 = pd.read_csv(tables_dir / "table4_1_within_project.csv")
+    n_builds = len(pd.read_csv(tables_dir / "table4_2_latency_raw.csv"))
     labels_1 = [
         "Random\n(30-seed)",
         "Recent-Failure-\nFirst (RFF)",
@@ -58,7 +59,7 @@ def generate_all_ch4_figures():
     ax.set_xticklabels(labels_1)
     ax.set_ylim(0, 1.02)
     ax.set_ylabel("Score (0.0 – 1.0)")
-    ax.set_title("Prioritization Performance Comparison on Cloudify Test Set (n = 96 Failing Builds)")
+    ax.set_title(f"Prioritization Performance Comparison on Cloudify Test Set (n = {n_builds} Failing Builds)")
     ax.yaxis.grid(True, linestyle="--", alpha=0.5)
     ax.set_axisbelow(True)
     ax.legend(frameon=True, loc="upper left")
@@ -87,14 +88,14 @@ def generate_all_ch4_figures():
     if len(outliers) > 0:
         ax.text(
             0.98, 0.72,
-            f"Note: {len(outliers)} initial uncached build\noutlier at {outliers[0]:.2f} ms (omitted from x-axis)",
+            f"Note: {len(outliers)} build(s) above 10 ms omitted from x-axis\n(max {lat.max():.2f} ms); {int((lat < 5.0).sum())} of {len(lat)} builds under 5.00 ms",
             transform=ax.transAxes, ha="right", va="top", fontsize=8.5,
             bbox=dict(boxstyle="round,pad=0.35", facecolor="#F8FAFC", edgecolor="#CBD5E1"),
         )
 
     ax.set_xlabel("End-to-End Build Ranking Latency (milliseconds)")
     ax.set_ylabel("Number of Builds")
-    ax.set_title("Measured Per-Build CPU Inference Latency Across Cloudify Test Builds (n = 96)")
+    ax.set_title(f"Measured Per-Build CPU Inference Latency Across Cloudify Test Builds (n = {len(lat)})")
     ax.yaxis.grid(True, linestyle="--", alpha=0.5)
     ax.set_axisbelow(True)
     ax.legend(frameon=True, loc="upper right")
@@ -168,7 +169,7 @@ def generate_all_ch4_figures():
 
     ax.set_xticks(x4)
     ax.set_xticklabels(labels_4)
-    ax.set_ylim(0, 0.82)
+    ax.set_ylim(0, 1.0)
     ax.set_ylabel("Score (0.0 – 1.0)")
     ax.set_title("Zero-Shot Cross-Project Transfer: Cloudify → Graylog2 (n = 263 Failing Builds)")
     ax.yaxis.grid(True, linestyle="--", alpha=0.5)

@@ -1,4 +1,4 @@
-﻿import os
+import os
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
@@ -36,22 +36,22 @@ def draw_node(x, y, w, h, title, desc, bg="#F4F6F9", border="#1B365D", title_bg=
 # Cloudify Branch (Top)
 draw_node(0.25, 3.3, 2.5, 2.1,
           "RTPTorrent: Cloudify",
-          "368,915 Test Executions\nFailure Rate: 0.21%\nCausal Window (B < t)",
+          "295,132 Test Executions\nFailure Rate: 0.24%\nOrdered by Job ID (b < t)",
           bg="#EBF1F6", border="#1B365D", title_bg="#1B365D")
 
 draw_node(3.25, 4.25, 2.5, 1.15,
-          "Train Set (First 80%)",
-          "295,132 Executions\nFits LightGBM LambdaMART",
+          "Train Set (Earlier Builds)",
+          "95,470 Executions\nFits LightGBM LambdaMART",
           bg="#E8F8F5", border="#117864")
 
 draw_node(3.25, 2.85, 2.5, 1.15,
-          "Test Set (Final 20%)",
-          "73,783 Executions\n96 Held-Out Failing Builds",
+          "Test Set (Later Builds)",
+          "199,662 Executions\n112 Held-Out Failing Builds",
           bg="#FEF9E7", border="#B9770E")
 
 draw_node(6.3, 4.25, 2.35, 1.15,
           "Trained Ranker",
-          "100 Trees, 31 Leaves\nCost Scaling: y_hat / dur",
+          "100 Trees, 31 Leaves\nCost: y_hat+ / (1 + d_norm)",
           bg="#E8F8F5", border="#117864")
 
 draw_node(9.05, 2.85, 2.2, 2.55,
@@ -72,7 +72,7 @@ draw_node(3.25, 0.45, 2.5, 2.1,
 
 draw_node(6.3, 0.45, 4.95, 2.1,
           "RQ3: Zero-Shot Cross-Project Generalization",
-          "Evaluates Cloudify-trained model directly on 263 unseen Graylog2 builds\nCompares Random vs. Raw Duration vs. Normalized Duration (APFD & APFDc)",
+          "Cloudify-trained model on 263 unseen Graylog2 builds\nvs. Random, RFF, Fastest-First; 3 Duration Scalings",
           bg="#EBF1F6", border="#1B365D", title_bg="#1B365D")
 
 # Arrows
