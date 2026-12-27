@@ -99,9 +99,9 @@ def generate_ch1_data_figures():
     draw_box(1.9, 6.7, 3.6, 1.1, "Records identified via Boolean search\n(n = 451)\nScopus, ACM DL, ScienceDirect, IEEE Xplore", facecolor="#EBF1F6")
     draw_box(6.1, 6.7, 3.5, 1.1, "Duplicate records removed\nin Zotero\n(n = 27)", facecolor="#FDF2E9", edgecolor="#B9770E")
     draw_box(1.9, 4.6, 3.6, 1.1, "Records screened by\ntitle and abstract\n(n = 424)", facecolor="#EBF1F6")
-    draw_box(6.1, 4.6, 3.5, 1.1, "Records excluded\n(Non-regression testing / non-ML)\n(n = 296)", facecolor="#FDF2E9", edgecolor="#B9770E")
+    draw_box(6.1, 4.6, 3.5, 1.1, "Records excluded\n(Not regression testing /\nno ML or search-based method)\n(n = 296)", facecolor="#FDF2E9", edgecolor="#B9770E")
     draw_box(1.9, 2.4, 3.6, 1.1, "Full-text articles assessed\nfor eligibility\n(n = 128)", facecolor="#EBF1F6")
-    draw_box(6.1, 2.4, 3.5, 1.1, "Full-text articles excluded\n(Surveys, non-CI, lack of metrics)\n(n = 78)", facecolor="#FDF2E9", edgecolor="#B9770E")
+    draw_box(6.1, 2.4, 3.5, 1.1, "Full-text articles excluded\n(No regression-testing evaluation /\ninsufficient detail)\n(n = 78)", facecolor="#FDF2E9", edgecolor="#B9770E")
     draw_box(1.9, 0.4, 3.6, 1.1, f"Studies included in bibliometric\nand qualitative synthesis\n(n = {total_papers})", facecolor="#E8F8F5", edgecolor="#117864", fontsize=8.8, bold=True)
 
     akw = dict(arrowstyle="->", color="#1B365D", lw=1.4)

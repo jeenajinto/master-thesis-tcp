@@ -1,0 +1,219 @@
+TY  - JOUR
+T1  - An Effective GRU-Based Deep Learning Method for Test Case Prioritization in Continuous Integration Testing
+AU  - Behera, Aishwaryarani
+AU  - Acharya, Arup Abhinna
+JO  - Procedia Computer Science
+VL  - 258
+SP  - 4070
+EP  - 4083
+PY  - 2025
+DA  - 2025/01/01/
+T2  - International Conference on Machine Learning and Data Engineering
+SN  - 1877-0509
+DO  - https://doi.org/10.1016/j.procs.2025.04.658
+UR  - https://www.sciencedirect.com/science/article/pii/S1877050925017624
+KW  - Test case Prioritization
+KW  - Deep Learning
+KW  - Gated Recurrent Network
+KW  - Continuous Integration
+KW  - Regression Testing
+AB  - Continuous integrating (CI) testing is a key element in today’s software development process, where automated testing of code changes occurs frequently. Test Case Prioritization (TCP) is a strategy aimed at boosting the performance of CI testing by choosing specific test cases that have a strong likelihood of detecting defects early in each cycle. Since CI testing generates a substantial volume of test execution data, the use of historical test data has become a common strategy in prioritizing test cases. However, many existing methods for test prioritization in CI face challenges: they may struggle with managing extensive test histories, involve numerous parameters that slow down the training process, or being improved for only a few sort of past test cycles. Such limitations can reduce the effectiveness of fault detection in prioritized test suites. In this research work, we developed a Gated Recurrent Unit-driven deep learning (GRU-driven deep learning) model that leverages the principles of regression to prioritize test cases using historical execution data across multiple test cycles. The GRU model learns to identify failed test cases by considering various factors including distance, duration, change in status, last run. The proposed GRU- based deep learning model is evaluated based on two key metrics i.e. time effectiveness and fault effectiveness when compared to some advanced approaches. The efficiency of the suggested methodology was extensively validated through experimentation on two separate datasets named as paint_ control and IOF/ROL. The experimental findings reveal that the GRU-based deep learning model achieves Total Algorithm Running Time (TT) values of 0.02 seconds and 0.01 seconds, along with APFD values of 0.77 and 0.70 regarding the paint_control and IOF/ROL datasets, respectively. These outcomes are notably lower than those obtained by other advanced existing models. It is evident from the result analysis that GRU model outperforms state-of-the-art test prioritization framework based on these two key metrics, and it can efficiently handle large datasets.
+ER  - 
+
+TY  - JOUR
+T1  - On the use of contextual information for machine learning based test case prioritization in continuous integration development
+AU  - Roza, Enrique A. da
+AU  - Prado Lima, Jackson A. do
+AU  - Vergilio, Silvia R.
+JO  - Information and Software Technology
+VL  - 171
+SP  - 107444
+PY  - 2024
+DA  - 2024/07/01/
+SN  - 0950-5849
+DO  - https://doi.org/10.1016/j.infsof.2024.107444
+UR  - https://www.sciencedirect.com/science/article/pii/S0950584924000491
+KW  - Regression testing
+KW  - Continuous integration
+KW  - Reinforcement learning
+AB  - Context:
+In most software organizations, Continuous Integration (CI) is a common practice usually subject to some budgets. Consequently, prioritizing test cases to be executed in the CI cycle is fundamental. The idea is first to execute test cases with higher failure-proneness to provide rapid feedback and decrease costs. To perform this task approaches in the literature adopt failure history and Machine Learning (ML). However, in addition to the failure history, it is also important to consider information from the CI context of the organizations and the application domain.
+Objective:
+For this end, we introduce a contextual information approach for ML algorithms. Such an approach considers information from the testing activity that can be easily collected, such as test case execution time, size, and complexity. We implement the approach by introducing two contextual versions of the algorithms: Multi-Armed Bandit (MAB) and Random Forest (RF).
+Method:
+Six systems are used to compare both contextual algorithms and to evaluate their performance regarding their corresponding non-contextual versions, considering three different budgets.
+Results:
+Contextual algorithms perform better when indicators related to test time reduction are considered, as the contextual information they use is related to execution time. Regarding NAPFD and APFDc, the non-contextual algorithms have better general performance, but both contextual versions obtain competitive results.
+Conclusions:
+The contextual versions implemented can capture the desired context information in the prioritization without negatively impacting their performance regarding fault-detection.
+ER  - 
+
+TY  - JOUR
+T1  - Incorporating fault-proneness estimations into coverage-based test case prioritization methods
+AU  - Mahdieh, Mostafa
+AU  - Mirian-Hosseinabadi, Seyed-Hassan
+AU  - Etemadi, Khashayar
+AU  - Nosrati, Ali
+AU  - Jalali, Sajad
+JO  - Information and Software Technology
+VL  - 121
+SP  - 106269
+PY  - 2020
+DA  - 2020/05/01/
+SN  - 0950-5849
+DO  - https://doi.org/10.1016/j.infsof.2020.106269
+UR  - https://www.sciencedirect.com/science/article/pii/S0950584920300197
+KW  - Regression testing
+KW  - Test case prioritization
+KW  - Defect prediction
+KW  - Machine learning
+KW  - Bug history
+AB  - Context: During the development process of a software program, regression testing is used to ensure that the correct behavior of the software is retained after updates to the source code. This regression testing becomes costly over time as the number of test cases increases and it makes sense to prioritize test cases in order to execute fault-detecting test cases as soon as possible. There are many coverage-based test case prioritization (TCP) methods that only use the code coverage data to prioritize test cases. By incorporating the fault-proneness estimations of code units into the coverage-based TCP methods, we can improve such techniques. Objective: In this paper, we aim to propose an approach which improves coverage-based TCP methods by considering the fault-proneness distribution over code units. Further, we present the results of an empirical study that shows using our proposed approach significantly improves the additional strategy, which is a widely used coverage-based TCP method. Method: The approach presented in this study uses the bug history of the software in order to introduce a defect prediction method to learn a neural network model. This model is then used to estimate fault-proneness of each area of the source code and then the estimations are incorporated into coverage-based TCP methods. Our proposed approach is a general idea that can be applied to many coverage-based methods, such as the additional and total TCP methods. Results: The proposed methods are evaluated on datasets collected from the development history of five real-world projects including 357 versions in total. The experiments show that using an appropriate bug history can improve coverage-based TCP methods. Conclusion: The proposed approach can be applied to various coverage-based TCP methods and the experiments show that it can improve these methods by incorporating estimations of code units fault-proneness.
+ER  - 
+
+TY  - JOUR
+T1  - An Ontology Based Test Case Prioritization Approach in Regression Testing
+AU  - Hasnain, Muhammad
+AU  - Jeong, Seung Ryul
+AU  - Pasha, Muhammad Fermi
+AU  - Ghani, Imran
+JO  - Computers, Materials and Continua
+VL  - 67
+IS  - 1
+SP  - 1051
+EP  - 1068
+PY  - 2020
+DA  - 2020/12/07/
+SN  - 1546-2218
+DO  - https://doi.org/10.32604/cmc.2021.014686
+UR  - https://www.sciencedirect.com/science/article/pii/S1546221820001897
+KW  - Software code metric
+KW  - machine learning
+KW  - faults detection
+KW  - testing
+AB  - Regression testing is a widely studied research area, with the aim of meeting the quality challenges of software systems. To achieve a software system of good quality, we face high consumption of resources during testing. To overcome this challenge, test case prioritization (TCP) as a sub-type of regression testing is continuously investigated to achieve the testing objectives. This study provides an insight into proposing the ontology-based TCP (OTCP) approach, aimed at reducing the consumption of resources for the quality improvement and maintenance of software systems. The proposed approach uses software metrics to examine the behavior of classes of software systems. It uses Binary Logistic Regression (BLR) and AdaBoostM1 classifiers to verify correct predictions of the faulty and non-faulty classes of software systems. Reference ontology is used to match the code metrics and class attributes. We investigated five Java programs for the evaluation of the proposed approach, which was used to achieve code metrics. This study has resulted in an average percentage of fault detected (APFD) value of 94.80%, which is higher when compared to other TCP approaches. In future works, large sized programs in different languages can be used to evaluate the scalability of the proposed OTCP approach.
+ER  - 
+
+TY  - JOUR
+T1  - Markov model based coverage testing of deep learning software systems
+AU  - Shi, Ying
+AU  - Yin, Beibei
+AU  - Shi, Jing-Ao
+JO  - Information and Software Technology
+VL  - 179
+SP  - 107628
+PY  - 2025
+DA  - 2025/03/01/
+SN  - 0950-5849
+DO  - https://doi.org/10.1016/j.infsof.2024.107628
+UR  - https://www.sciencedirect.com/science/article/pii/S0950584924002337
+KW  - Deep learning software systems
+KW  - Deep learning testing
+KW  - Markov chains
+KW  - Coverage criteria
+KW  - Information theory
+AB  - Context:
+Deep Learning (DL) software systems have been widely deployed in safety and security-critical domains, which calls for systematic testing to guarantee their accuracy and reliability. Objective measurement of test quality is one of the key issues in software testing. Recently, many coverage criteria have been proposed to measure the testing adequacy of Deep Neural Networks (DNNs).
+Objective:
+Recent research demonstrates that existing criteria have some limitations on interpreting the increasingly diverse behaviors of DNNs or clarifying the relationship between the coverage and the decision logic of DNNs. Moreover, some evaluations argue against the correlation between coverage and defect detection. In this paper, a novel coverage approach is proposed to interpret the internal information of programs.
+Methods:
+The process of coverage testing is formalized and quantified by constructing Markov models based on critical neurons extracted using Layer-wise Relevance Propagation in the structure of DNNs. The difference in the transition matrix of Markov chains between training and testing data is measured by KL divergence, and it is developed as a coverage criterion.
+Results:
+The values of the proposed coverage increase as the number of classes increases. The values are different for various test suites, and they become higher with the addition of new samples. Higher coverage values are observed to correlate with an increased fault detection capability.
+Conclusion:
+The experimental results illustrate that the proposed approach can effectively measure actual diversity and exhibit more adaptability to additional test cases. Furthermore, there is a positive correlation between the proposed coverage and fault detection, which provides support for test case selection guided by coverage.
+ER  - 
+
+TY  - JOUR
+T1  - AnoLSTM-A Deep Learning Approach for Test Cases Prioritization
+AU  - Choudhury, Tapas Kumar
+AU  - Behera, Mousumi
+AU  - Dash, Sanjit Kumar
+AU  - Pani, Subhendu Kumar
+AU  - Mishra, Jibitesh
+JO  - Procedia Computer Science
+VL  - 258
+SP  - 1793
+EP  - 1803
+PY  - 2025
+DA  - 2025/01/01/
+T2  - International Conference on Machine Learning and Data Engineering
+SN  - 1877-0509
+DO  - https://doi.org/10.1016/j.procs.2025.04.431
+UR  - https://www.sciencedirect.com/science/article/pii/S1877050925015340
+KW  - Continuous Integration
+KW  - Regression Testing
+KW  - Test Case Prioritization
+KW  - LSTM
+KW  - Deep Learning
+AB  - In a continuous integration environment, code is often merged into the mainline codebase. As a result, regression testing is essential for ensuring that modifications to the primary codebase do not adversely affect the performance of the software’s current characteristics. Test case prioritization (TCP) is a regression-based approach for reordering test cases in a test suite to enhance fault detection performance and shorten test case execution time. In this study, we put forward the AnoLSTM-TCP (Anomaly-Based Long Short-Term Memory Test Case Prioritisation) method to prioritize test cases. Our strategy leverages historical test case data, including features such as duration, execution of the test cases, and list of previous test results to automatically learn patterns and prioritize test cases effectively. Our proposed method goal is to increase the rate at which faults are discovered in test cases. For our experiment, we use an industrial dataset from ABB Robotics Norway (IOFROL and Paint Control). The evaluation metric we used to analyze the effectiveness of our model is APFD values. We compare our novel work with previous works of Random, ROCKET, RETECS, Deepgini, DeepOrder, and HyLSTMTCP. Finally, our experimental results show that AnoLSTM-TCP significantly achieves higher APFD values of 0.85, and 0.90 on IOFROL, and Paint Control datasets which are higher than existing approaches.
+ER  - 
+
+TY  - JOUR
+T1  - CIAFP:
+AU  - Yadav, Dharmveer Kumar
+AU  - Azad, Chandrashekhar
+AU  - Singh, Jagannath
+AU  - Das Adhikary, Dibya Ranjan
+JO  - International Journal of Software Innovation
+VL  - 10
+IS  - 1
+PY  - 2022
+DA  - 2022/01/01/
+SN  - 2166-7160
+DO  - https://doi.org/10.4018/IJSI.301224
+UR  - https://www.sciencedirect.com/science/article/pii/S2166716022000674
+KW  - Change Impact Analysis
+KW  - Fault Prediction
+KW  - Metrics
+KW  - Object-Oriented Program
+KW  - Regression Test Case Selection
+KW  - Regression Testing
+AB  - ABSTRACT
+Object-oriented (OO) code has many dependencies among the classes and different types of changes that often have an impact during the maintenance of the software. In this paper, the authors proposed a technique for change impact analysis (CIA) with fault prediction (FP) using machine learning techniques for OO software. In the proposed method an intermediate OO program representation is proposed using a graph which detects the difference between the original program and the modified program. For fault prediction, class level metrics are extracted from KC1 data set, and 14 machine learning algorithms are trained on the dataset. The genetic algorithm (GA) and correlation are used to extract significant features from the dataset. Trained prediction models are evaluated using classification accuracy (Acc). The proposed approach considers various types of changes possible in the program, and test cases are selected to test the modified code during regression testing and finds the fault in classes. Among the 14 machine learning algorithms, random forest (RF) gives better accuracy than other algorithms.
+ER  - 
+
+TY  - JOUR
+T1  - Model-based diversity-driven learn-to-rank test case prioritization
+AU  - Shu, Ting
+AU  - He, Zhanxiang
+AU  - Yin, Xuesong
+AU  - Ding, Zuohua
+AU  - Zhou, Mengchu
+JO  - Expert Systems with Applications
+VL  - 255
+SP  - 124768
+PY  - 2024
+DA  - 2024/12/01/
+SN  - 0957-4174
+DO  - https://doi.org/10.1016/j.eswa.2024.124768
+UR  - https://www.sciencedirect.com/science/article/pii/S095741742401635X
+KW  - Model based testing
+KW  - Similarity metric
+KW  - Machine learning
+KW  - Test case prioritization
+AB  - Model-based Test Case Prioritization utilizing similarity metrics has proved effective in software testing. However, the utility of similarity metrics in it varies with test scenarios, hindering its universal effectiveness and performance optimization. To tackle this problem, we propose a Diversity-driven Learn-to-rank model-based TCP approach, named DLTCP, for optimizing early fault detection performance. Our method first employs the whale optimization algorithm to search for a suitable set of similarity metrics from a pool of existing candidates. This search process determines which metrics should be used. According to each selected metric, test cases are then prioritized. The resulting test case rankings are used as the training data for DLTCP. Finally, the proposed method incorporates random forest to train a ranking model for test case prioritization. As such, it can fuse multiple similarity metrics to improve the TCP performance. We conduct extensive experiments to evaluate our method’s performance using the average percentage fault detected (APFD) as metric. The experimental results show that DLTCP achieve an average APFD value of 0.953 for seven classic benchmark models, which is 11.37% higher than that of the state-of-the-art algorithms. It can well select a set of similarity metrics for effective fusion, demonstrating competitive performance in early fault detection.
+ER  - 
+
+TY  - JOUR
+T1  - Cost-effective simulation-based test selection in self-driving cars softwareImage 1
+AU  - Birchler, Christian
+AU  - Ganz, Nicolas
+AU  - Khatiri, Sajad
+AU  - Gambi, Alessio
+AU  - Panichella, Sebastiano
+JO  - Science of Computer Programming
+VL  - 226
+SP  - 102926
+PY  - 2023
+DA  - 2023/03/01/
+SN  - 0167-6423
+DO  - https://doi.org/10.1016/j.scico.2023.102926
+UR  - https://www.sciencedirect.com/science/article/pii/S0167642323000084
+KW  - Self-driving cars
+KW  - Software simulation
+KW  - Regression testing
+KW  - Test case selection
+KW  - Continuous integration
+AB  - Simulation environments are essential for the continuous development of complex cyber-physical systems such as self-driving cars (SDCs). Previous results on simulation-based testing for SDCs have shown that many automatically generated tests do not strongly contribute to the identification of SDC faults, hence do not contribute towards increasing the quality of SDCs. Because running such “uninformative” tests generally leads to a waste of computational resources and a drastic increase in the testing cost of SDCs, testers should avoid them. However, identifying “uninformative” tests before running them remains an open challenge. Hence, this paper proposes SDC-Scissor, a framework that leverages Machine Learning (ML) to identify SDC tests that are unlikely to detect faults in the SDC software under test, thus enabling testers to skip their execution and drastically increase the cost-effectiveness of simulation-based testing of SDCs software. Our evaluation concerning the usage of six ML models on two large datasets characterized by 22'652 tests showed that SDC-Scissor achieved a classification F1-score up to 96%. Moreover, our results show that SDC-Scissor outperformed a randomized baseline in identifying more failing tests per time unit. Webpage & Video: https://github.com/ChristianBirchler/sdc-scissor
+ER  - 
