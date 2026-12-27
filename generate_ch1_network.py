@@ -81,7 +81,13 @@ def generate_keyword_network():
         Line2D([0], [0], marker="o", color="w", label="Cluster 2: Coverage Criteria & Empirical Benchmarks", markerfacecolor="#D97706", markersize=9),
         Line2D([0], [0], marker="o", color="w", label="Cluster 3: ML, Reinforcement Learning & Ranking Models", markerfacecolor="#0F766E", markersize=9),
     ]
-    ax.legend(handles=legend_handles, loc="lower center", bbox_to_anchor=(0.5, -0.05), frameon=True, fontsize=8.5)
+    ax.legend(
+        handles=legend_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.02),
+        frameon=True,
+        fontsize=8.5,
+    )
     ax.set_title("Empirical Keyword Co-Occurrence Network Across Curated Zotero Corpus (n = 50)", fontsize=12, fontweight="bold", pad=12)
     ax.axis("off")
 
