@@ -59,6 +59,7 @@ python generate_ch2_figure.py                  # Fig. 2.1
 python generate_ch3_figure.py                  # Fig. 3.1
 python generate_ch4_figures.py                 # Figs. 4.1-4.4
 python generate_ch5_figure.py                  # Fig. 5.1
+python verify_literature_search.py             # recounts the literature search exports (Section 1.2.3)
 ```
 
 All numbers are deterministic except latency, which depends on the computer.
